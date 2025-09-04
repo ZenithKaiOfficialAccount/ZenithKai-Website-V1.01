@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - ZenithKai</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 3D Background Container */
+        .bg-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: rgba(10, 10, 10, 0.9);
+        }
+
+        .bg-elements canvas {
+            display: block;
+            opacity: 0.9 !important;
+        }
+
+        header {
+            background-color: rgba(18, 18, 18, 0.8);
+            padding: 12px 20px;
+            border-bottom: 1px solid #333333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #6c63ff;
+            box-shadow: 0 0 15px rgba(108, 99, 255, 0.3);
+            object-fit: contain;
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #6c63ff, #ff6b6b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #999;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: white;
+            background: linear-gradient(90deg, #6c63ff, #ff6b6b);
+            box-shadow: 0 0 15px rgba(108, 99, 255, 0.5);
+        }
+
+        .about-main {
+            min-height: 100vh;
+            padding: 80px 20px;
+            background: radial-gradient(circle at center, rgba(18, 18, 18, 0.7) 0%, rgba(10, 10, 10, 0.9) 100%);
+        }
+
+        .about-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: rgba(26, 26, 26, 0.8);
+            border-radius: 16px;
+            padding: 50px;
+            border: 1px solid #333333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+
+        .about-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .about-title {
+            font-size: 2.8rem;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(90deg, #6c63ff, #ff6b6b, #6c63ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% auto;
+            animation: shine 3s linear infinite;
+            text-shadow: 0 0 10px rgba(108, 99, 255, 0.5);
+        }
+
+        @keyframes shine {
+            0% {
+                background-position: 0% center;
+                text-shadow: 0 0 10px rgba(108, 99, 255, 0.5);
+            }
+            50% {
+                background-position: 100% center;
+                text-shadow: 0 0 20px rgba(108, 99, 255, 0.8), 0 0 30px rgba(255, 107, 107, 0.5);
+            }
+            100% {
+                background-position: 0% center;
+                text-shadow: 0 0 10px rgba(108, 99, 255, 0.5);
+            }
+        }
+
+        .vision-statement {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 30px;
+            background-color: rgba(18, 18, 18, 0.8);
+            border-radius: 12px;
+            border-left: 4px solid #6c63ff;
+            border-right: 4px solid #ff6b6b;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.6s ease-out 0.2s;
+            backdrop-filter: blur(5px);
+        }
+
+        .vision-statement.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .section {
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, #6c63ff, #ff6b6b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #6c63ff, #ff6b6b);
+            border-radius: 3px;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        @media (min-width: 992px) {
+            .values-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .values-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .value-card {
+            background-color: rgba(18, 18, 18, 0.8);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid #333333;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+            backdrop-filter: blur(5px);
+        }
+
+        .value-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .value-card:hover {
+            transform: translateY(-5px) !important;
+            border-color: #6c63ff;
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        .value-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #6c63ff;
+        }
+
+        .value-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .value-desc {
+            color: #aaaaaa;
+            line-height: 1.6;
+        }
+
+        .section-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #cccccc;
+            margin-bottom: 20px;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #333333, transparent);
+            margin: 50px 0;
+            border: none;
+        }
+
+        @media (max-width: 768px) {
+            .about-container {
+                padding: 30px 20px;
+            }
+            
+            .about-title {
+                font-size: 2rem;
+            }
+            
+            .vision-statement {
+                padding: 20px;
+                font-size: 1.2rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .nav-links {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-elements" id="bgElements"></div>
+
+    <header>
+        <div class="logo-container">
+            <img src="Logo%20without%20backround.png" alt="ZenithKai Logo" class="logo-img" />
+            <span class="logo-text animate-text">ZenithKai</span>
+        </div>
+        <nav class="nav-links">
+            <a href="index.html" class="animate-text" style="transition-delay: 0.1s">Home</a>
+            <a href="about.html" class="animate-text active" style="transition-delay: 0.2s">About Us</a>
+            <a href="partner.html" class="animate-text" style="transition-delay: 0.3s">Partners</a>
+            <a href="kontakt.html" class="animate-text" style="transition-delay: 0.4s">Customer Contact</a>
+            <a href="https://discord.gg/mvp6Unyx6j" target="_blank" class="animate-text" style="transition-delay: 0.5s">Server</a>
+        </nav>
+    </header>
+
+    <main class="about-main">
+        <div class="about-container animate-text">
+            <h1 class="about-title animate-text">About ZenithKai</h1>
+            
+            <div class="vision-statement animate-text" style="transition-delay: 0.2s">
+                <strong>We strive to become one of the leading gaming and tech communities, distinguished by innovation, quality, and a strong sense of community.</strong>
+            </div>
+            
+            <section class="section animate-text" id="values" style="transition-delay: 0.3s">
+                <h2 class="section-title">Our Values</h2>
+                <div class="values-grid">
+                    <div class="value-card animate-text" style="transition-delay: 0.4s">
+                        <div class="value-icon">🤝</div>
+                        <h3 class="value-title">Respect & Teamwork</h3>
+                        <p class="value-desc">We maintain respectful interactions and promote collaboration within our community.</p>
+                    </div>
+                    
+                    <div class="value-card animate-text" style="transition-delay: 0.5s">
+                        <div class="value-icon">💡</div>
+                        <h3 class="value-title">Innovation</h3>
+                        <p class="value-desc">Continuous development in gaming and technology is our driving force.</p>
+                    </div>
+                    
+                    <div class="value-card animate-text" style="transition-delay: 0.6s">
+                        <div class="value-icon">🚀</div>
+                        <h3 class="value-title">Member Development</h3>
+                        <p class="value-desc">We support every member in realizing their potential.</p>
+                    </div>
+                    
+                    <div class="value-card animate-text" style="transition-delay: 0.7s">
+                        <div class="value-icon">🎮</div>
+                        <h3 class="value-title">Passion</h3>
+                        <p class="value-desc">Our enthusiasm for esports and bot development drives us forward.</p>
+                    </div>
+                    
+                    <div class="value-card animate-text" style="transition-delay: 0.8s">
+                        <div class="value-icon">✨</div>
+                        <h3 class="value-title">Quality</h3>
+                        <p class="value-desc">In everything we do, we strive for the highest quality.</p>
+                    </div>
+                    
+                    <div class="value-card animate-text" style="transition-delay: 0.9s">
+                        <div class="value-icon">🛍️</div>
+                        <h3 class="value-title">Premium Products</h3>
+                        <p class="value-desc">We create exceptional gaming gear and services that elevate your experience.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <hr class="divider">
+            
+            <section class="section animate-text" id="mission" style="transition-delay: 1.0s">
+                <h2 class="section-title">Our Mission</h2>
+                <p class="section-text">
+                    Every day we work to create a unique environment where gamers and developers can network, grow together, and realize innovative projects. Our goal is to provide a platform that appeals equally to gaming enthusiasts and tech lovers.
+                </p>
+            </section>
+            
+            <hr class="divider">
+            
+            <section class="section animate-text" id="history" style="transition-delay: 1.1s">
+                <h2 class="section-title">Our History</h2>
+                <p class="section-text">
+                    Founded from a passion for gaming and technology, ZenithKai has evolved into a dynamic community that continuously grows and develops. What began as a small project is now a vibrant platform with dedicated members and ambitious goals.
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            create3DBackground();
+            initAnimations();
+            highlightActiveLink();
+            setupNavigation();
+        }
+
+        function create3DBackground() {
+            const bgContainer = document.getElementById('bgElements');
+            
+            // Scene setup
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+            
+            const renderer = new THREE.WebGLRenderer({ 
+                antialias: true,
+                alpha: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            bgContainer.appendChild(renderer.domElement);
+            
+            // Create small rotating symbols
+            const symbols = [];
+            const symbolCount = 60;
+            const colors = [0x6c63ff, 0xff6b6b, 0x00ffcc, 0xffcc00, 0xffffff];
+            
+            // Symbol-Geometrien
+            const geometries = [
+                new THREE.TetrahedronGeometry(0.4), 
+                new THREE.OctahedronGeometry(0.35),
+                new THREE.IcosahedronGeometry(0.3),
+                new THREE.SphereGeometry(0.3, 8, 8)
+            ];
+            
+            // Helles Material
+            const material = new THREE.MeshPhongMaterial({
+                color: 0x6c63ff,
+                emissive: 0x000000,
+                specular: 0xffffff,
+                shininess: 20,
+                transparent: true,
+                opacity: 0.9,
+                wireframe: true,
+                wireframeLinewidth: 1.5
+            });
+            
+            // Symbole erstellen
+            for (let i = 0; i < symbolCount; i++) {
+                const geometry = geometries[Math.floor(Math.random() * geometries.length)];
+                const symbol = new THREE.Mesh(geometry, material.clone());
+                
+                // Position
+                symbol.position.x = (Math.random() - 0.5) * 25;
+                symbol.position.y = (Math.random() - 0.5) * 25;
+                symbol.position.z = (Math.random() - 0.5) * 25;
+                
+                // Farbe
+                symbol.material.color.setHex(colors[Math.floor(Math.random() * colors.length)]);
+                
+                // Anfangsrotation
+                symbol.rotation.x = Math.random() * Math.PI * 2;
+                symbol.rotation.y = Math.random() * Math.PI * 2;
+                
+                // Skalierung
+                const scale = 0.6 + Math.random() * 0.6;
+                symbol.scale.set(scale, scale, scale);
+                
+                scene.add(symbol);
+                symbols.push({
+                    mesh: symbol,
+                    speed: 0.5 + Math.random() * 2,
+                    moveSpeed: Math.random() * 0.02
+                });
+            }
+            
+            // Stärkere Lichtquellen
+            const ambientLight = new THREE.AmbientLight(0x606060);
+            scene.add(ambientLight);
+            
+            const directionalLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight1.position.set(1, 1, 1);
+            scene.add(directionalLight1);
+            
+            const directionalLight2 = new THREE.DirectionalLight(0xff6b6b, 0.5);
+            directionalLight2.position.set(-1, -1, 1);
+            scene.add(directionalLight2);
+            
+            const pointLight = new THREE.PointLight(0x6c63ff, 0.7, 30);
+            pointLight.position.set(5, 5, 5);
+            scene.add(pointLight);
+            
+            // Animation
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                symbols.forEach(symbol => {
+                    // Rotation
+                    symbol.mesh.rotation.x += 0.01 * symbol.speed;
+                    symbol.mesh.rotation.y += 0.01 * symbol.speed;
+                    
+                    // Sanfte Bewegung
+                    symbol.mesh.position.x += Math.sin(Date.now() * 0.001 * symbol.speed) * symbol.moveSpeed;
+                    symbol.mesh.position.y += Math.cos(Date.now() * 0.001 * symbol.speed) * symbol.moveSpeed;
+                });
+                
+                // Licht bewegen
+                const time = Date.now() * 0.001;
+                pointLight.position.x = Math.sin(time * 0.7) * 15;
+                pointLight.position.z = Math.cos(time * 0.7) * 15;
+                
+                renderer.render(scene, camera);
+            }
+            
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+            
+            animate();
+        }
+
+        function initAnimations() {
+            const animatedElements = document.querySelectorAll('.animate-text');
+            
+            animatedElements.forEach(el => {
+                if (isInViewport(el)) {
+                    el.classList.add('visible');
+                }
+            });
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            animatedElements.forEach(el => observer.observe(el));
+        }
+
+        function highlightActiveLink() {
+            const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                const linkPage = link.getAttribute('href').split('/').pop();
+                if (linkPage === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        function setupNavigation() {
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    if (!this.getAttribute('href').startsWith('http') && !this.getAttribute('href').startsWith('#')) {
+                        e.preventDefault();
+                        window.location.href = this.getAttribute('href');
+                    }
+                });
+            });
+        }
+
+        function isInViewport(element) {
+            const rect = element.getBoundingClientRect();
+            return (
+                rect.top < window.innerHeight &&
+                rect.bottom >= 0
+            );
+        }
+
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
+</body>
+</html>
